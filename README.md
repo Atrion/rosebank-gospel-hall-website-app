@@ -1,11 +1,30 @@
 # Rosebank Gospel Hall App
 
+![Rosebank Gospel Hall App](play-store/feature-graphic-1024x500.png)
+
+
 A native Android app for [Rosebank Gospel Hall](https://rosebankgospelhall.ca/), a Gospel Hall Assembly in Rosebank, Prince Edward Island.
 It brings the assembly website's messages, videos, audio and key pages into a fast, easy-to-read app.
+
+## Screenshots
+
+<p align="center">
+  <img src="docs/screenshots/01-home.webp" width="160" alt="Home screen with the latest posts">
+  <img src="docs/screenshots/02-posts.webp" width="160" alt="Posts with filters and sorting">
+  <img src="docs/screenshots/03-watch.webp" width="160" alt="Watch tab with video posts">
+  <img src="docs/screenshots/04-listen.webp" width="160" alt="Listen tab with audio posts">
+</p>
+<p align="center">
+  <img src="docs/screenshots/05-settings.webp" width="160" alt="Settings for theme, text size and notifications">
+  <img src="docs/screenshots/06-more.webp" width="160" alt="More menu with Live, Resources and Contact">
+  <img src="docs/screenshots/07-live.webp" width="160" alt="Live screen when there is no broadcast">
+</p>
 
 ## Install
 
 **Google Play:** [Rosebank Gospel Hall App](https://play.google.com/store/apps/details?id=ca.rosebankgospelhall.app)
+
+More details and screenshots: [fromgravelhill.ca/rosebank-gospel-hall-app](https://fromgravelhill.ca/rosebank-gospel-hall-app/)
 
 **Direct download:** get the latest `.apk` from the [Releases](../../releases) page and open it on your Android phone.
 You may need to allow installs from your browser. The Google Play and direct-download versions are signed
