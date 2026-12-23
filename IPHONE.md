@@ -54,6 +54,19 @@ Downloads appear at the bottom of each run's page under Artifacts:
 
 Artifacts are kept for 14 days. In a public repository anyone signed in to GitHub can download them.
 
+## The private iPhone app file (.ipa)
+
+An `.ipa` is the iPhone version of an `.apk`. Every push to `iphone` puts one in a private draft release named
+`iphone-v` plus the version, for example `iphone-v1.7.2`. Find it on the repository's **Releases** page; only people with write
+access can see a draft. While the version stays the same, each build replaces the file.
+
+- `RosebankGospelHallApp-1.7.2-unsigned.ipa` comes from every build. Apple requires a signature, so an iPhone or iPad will not
+  install it as it is.
+- `RosebankGospelHallApp-1.7.2-signed.ipa` is added once the App Store set-up below is done. It is for TestFlight and the App Store,
+  not for installing directly.
+
+Never click **Publish** on this draft.
+
 ## Trying the iPhone app
 
 - **Without a Mac:** look at the `iphone-screenshots` artifact from the latest run. The simulator app can also be run in a web browser with a hosted simulator service such as Appetize.io by uploading the `iphone-simulator-app` zip.
@@ -90,7 +103,7 @@ These steps need a paid Apple Developer Program membership. Nothing below is nee
 7. **Create the app in App Store Connect** with the bundle id `ca.rosebankgospelhall.app`, the name Rosebank Gospel Hall and the privacy policy link https://fromgravelhill.ca/rosebank-gospel-hall-app/privacy/.
 8. **Answer App Privacy** in App Store Connect with **Data Not Collected**, matching the app's privacy manifest
    (`iosApp/iosApp/PrivacyInfo.xcprivacy`). Before submitting, make sure the privacy policy page mentions iPhone.
-9. **Turn the signed build on:** add a repository variable `IOS_STORE_BUILD` with the value `true` (Settings, Secrets and variables, Actions, Variables). Each push to `iphone` then makes a signed `.ipa` and, with the API key, uploads it to TestFlight.
+9. **Turn the signed build on:** add a repository variable `IOS_STORE_BUILD` with the value `true` (Settings, Secrets and variables, Actions, Variables). Each push to `iphone` then adds a signed `.ipa` to the private draft release and, with the API key, uploads it to TestFlight.
 
 Apple reviews apps that show website content closely (App Review Guideline 4.2). This app uses its own screens, an audio player with lock-screen controls, an in-app video player, saved posts and new-post alerts, which is the kind of app that guideline expects. Mention those features in the review notes.
 
