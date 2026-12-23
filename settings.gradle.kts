@@ -2,8 +2,10 @@ pluginManagement {
     repositories { google(); mavenCentral(); gradlePluginPortal() }
 }
 dependencyResolutionManagement {
-    repositoriesMode.set(RepositoriesMode.FAIL_ON_PROJECT_REPOS)
+    // PREFER_SETTINGS: the Kotlin iPhone tooling adds its own download location while it sets up.
+    repositoriesMode.set(RepositoriesMode.PREFER_SETTINGS)
     repositories { google(); mavenCentral() }
 }
 rootProject.name = "RosebankGospelHallApp"
 include(":app")
+include(":shared")

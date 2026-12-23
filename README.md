@@ -64,15 +64,14 @@ The app reads from the public website, so anything published there appears in th
 ## Project layout
 
 ```
-app/src/main/java/ca/rosebankgospelhall/app/
-  data/   Models, website loading, HTML-to-native content parsing, preferences
-  ui/     Jetpack Compose screens, theme and reusable components
-  AudioController.kt, PlaybackService.kt   Background audio
-  NewPostWorker.kt                          New-post notifications
+shared/   Screens, website loading, content parsing, saved posts and settings (both phones)
+app/      Android app: start-up, video screen, background audio, new-post alerts
+iosApp/   iPhone app: start-up, video screen, audio player, alerts
 ```
 
-Built with Kotlin, Jetpack Compose (Material 3), Navigation Compose, Media3, Coil, OkHttp, Jsoup and WorkManager.
-Minimum Android version: 8.0 (API 26).
+Built with Kotlin, Compose Multiplatform (Material 3), Navigation Compose, Ktor, Ksoup and Coil,
+with Media3 and WorkManager on Android and AVFoundation on iPhone.
+Minimum versions: Android 8.0 (API 26), iOS 15. See [IPHONE.md](IPHONE.md) for the iPhone build.
 
 ## Credits
 

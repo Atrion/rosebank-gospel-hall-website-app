@@ -1,0 +1,9 @@
+// iPhone app settings. The GitHub build fills in APP_VERSION and APP_BUILD from
+// appVersion in app/build.gradle.kts, so the iPhone and Android versions always match.
+BUNDLE_ID = ca.rosebankgospelhall.app
+APP_NAME = Rosebank Gospel Hall
+APP_VERSION = 1.7.2
+APP_BUILD = 10702
+
+// Apple Developer team id (10 letters and numbers). Needed only for real-iPhone and App Store builds.
+TEAM_ID =

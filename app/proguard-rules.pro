@@ -20,3 +20,9 @@
 -dontwarn com.google.re2j.**
 -dontwarn javax.annotation.**
 -dontwarn org.jspecify.annotations.**
+
+# Shared-module libraries (Ktor, coroutines, Ksoup) reference desktop Java classes that Android does not ship.
+-dontwarn java.lang.management.**
+-dontwarn org.slf4j.**
+-dontwarn javax.naming.**
+-dontwarn java.beans.**

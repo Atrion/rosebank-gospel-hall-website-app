@@ -20,26 +20,20 @@ import androidx.work.WorkerParameters
 import ca.rosebankgospelhall.app.data.Post
 import ca.rosebankgospelhall.app.data.Prefs
 import ca.rosebankgospelhall.app.data.Repository
+import ca.rosebankgospelhall.app.platform.AndroidKeyValueStore
+import ca.rosebankgospelhall.app.platform.AndroidTextFileStore
 import java.util.concurrent.TimeUnit
 
 /** Checks a few times a day for a new post and shows a notification. */
 class NewPostWorker(ctx: Context, params: WorkerParameters) : CoroutineWorker(ctx, params) {
 
     override suspend fun doWork(): Result {
-        val prefs = Prefs(applicationContext)
+        val prefs = Prefs(AndroidKeyValueStore(applicationContext))
         if (!prefs.notify) return Result.success()
-        return try {
-            val newest = Repository(applicationContext).latestPost()
-            if (newest != null) {
-                val last = prefs.lastSeenMillis
-                if (last > 0L && newest.dateMillis > last) notifyPost(newest)
-                if (newest.dateMillis > last) prefs.lastSeenMillis = newest.dateMillis
-            }
-            Result.success()
-        } catch (e: Exception) {
-            // Try again at the next scheduled check instead of retrying in a tight loop.
-            Result.success()
-        }
+        // The check itself is shared with the iPhone app. Errors wait for the next scheduled check.
+        val newPost = NewPostCheck.run(Repository(AndroidTextFileStore(applicationContext)), prefs)
+        if (newPost != null) notifyPost(newPost)
+        return Result.success()
     }
 
     private fun notifyPost(p: Post) {

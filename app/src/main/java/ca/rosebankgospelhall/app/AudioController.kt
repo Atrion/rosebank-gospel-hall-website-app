@@ -15,22 +15,23 @@ import androidx.media3.common.MediaMetadata
 import androidx.media3.common.Player
 import androidx.media3.session.MediaController
 import androidx.media3.session.SessionToken
+import ca.rosebankgospelhall.app.platform.AudioPlayer
 
 /** Compose-friendly wrapper around a MediaController connected to [PlaybackService]. */
-class AudioController(ctx: Context) {
+class AudioController(ctx: Context) : AudioPlayer {
     private val appCtx = ctx.applicationContext
     private var controller: MediaController? = null
     private val future = MediaController.Builder(
         appCtx, SessionToken(appCtx, ComponentName(appCtx, PlaybackService::class.java)),
     ).buildAsync()
 
-    var currentUrl by mutableStateOf<String?>(null); private set
-    var title by mutableStateOf(""); private set
-    var postId by mutableStateOf<Int?>(null); private set
-    var isPlaying by mutableStateOf(false); private set
-    var positionMs by mutableLongStateOf(0L); private set
-    var durationMs by mutableLongStateOf(0L); private set
-    var speed by mutableFloatStateOf(1f); private set
+    override var currentUrl by mutableStateOf<String?>(null); private set
+    override var title by mutableStateOf(""); private set
+    override var postId by mutableStateOf<Int?>(null); private set
+    override var isPlaying by mutableStateOf(false); private set
+    override var positionMs by mutableLongStateOf(0L); private set
+    override var durationMs by mutableLongStateOf(0L); private set
+    override var speed by mutableFloatStateOf(1f); private set
 
     private val listener = object : Player.Listener {
         override fun onIsPlayingChanged(playing: Boolean) {
@@ -61,7 +62,7 @@ class AudioController(ctx: Context) {
         }, ContextCompat.getMainExecutor(appCtx))
     }
 
-    fun play(url: String, title: String, art: String?, postId: Int?) {
+    override fun play(url: String, title: String, art: String?, postId: Int?) {
         val c = controller ?: return
         if (currentUrl == url) { toggle(); return }
         val meta = MediaMetadata.Builder()
@@ -80,22 +81,22 @@ class AudioController(ctx: Context) {
         durationMs = 0L
     }
 
-    fun toggle() {
+    override fun toggle() {
         controller?.let { if (it.isPlaying) it.pause() else it.play() }
     }
 
-    fun seekTo(ms: Long) {
+    override fun seekTo(ms: Long) {
         controller?.seekTo(ms)
         positionMs = ms
     }
 
-    fun skip(deltaMs: Long) {
+    override fun skip(deltaMs: Long) {
         val c = controller ?: return
         val max = if (durationMs > 0) durationMs else Long.MAX_VALUE
         seekTo((c.currentPosition + deltaMs).coerceIn(0L, max))
     }
 
-    fun cycleSpeed() {
+    override fun cycleSpeed() {
         val next = when (speed) {
             1f -> 1.25f
             1.25f -> 1.5f
@@ -106,7 +107,7 @@ class AudioController(ctx: Context) {
         controller?.setPlaybackSpeed(next)
     }
 
-    fun stop() {
+    override fun stop() {
         controller?.let { it.stop(); it.clearMediaItems() }
         currentUrl = null
         isPlaying = false
@@ -114,14 +115,14 @@ class AudioController(ctx: Context) {
         durationMs = 0L
     }
 
-    fun tick() {
+    override fun tick() {
         val c = controller ?: return
         positionMs = c.currentPosition
         val d = c.duration
         if (d != C.TIME_UNSET && d > 0) durationMs = d
     }
 
-    fun release() {
+    override fun release() {
         MediaController.releaseFuture(future)
     }
 }

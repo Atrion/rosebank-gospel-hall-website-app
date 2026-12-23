@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Name for the test build from the iphone branch, so it can sit beside the Google Play app. -->
+<resources>
+    <string name="app_name">Rosebank (test)</string>
+</resources>

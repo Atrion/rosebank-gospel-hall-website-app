@@ -7,16 +7,14 @@ import androidx.activity.ComponentActivity
 import androidx.activity.SystemBarStyle
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
-import androidx.compose.foundation.isSystemInDarkTheme
-import androidx.compose.runtime.CompositionLocalProvider
-import androidx.compose.runtime.SideEffect
-import androidx.compose.runtime.collectAsState
-import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.lifecycle.viewmodel.compose.viewModel
-import ca.rosebankgospelhall.app.ui.AppRoot
-import ca.rosebankgospelhall.app.ui.LocalReadScale
-import ca.rosebankgospelhall.app.ui.RosebankTheme
+import ca.rosebankgospelhall.app.data.Prefs
+import ca.rosebankgospelhall.app.data.Repository
+import ca.rosebankgospelhall.app.platform.AndroidKeyValueStore
+import ca.rosebankgospelhall.app.platform.AndroidTextFileStore
+import ca.rosebankgospelhall.app.platform.NewPostScheduler
+import ca.rosebankgospelhall.app.ui.RosebankApp
 
 class MainActivity : ComponentActivity() {
     private val startPost = mutableStateOf<Int?>(null)
@@ -24,29 +22,32 @@ class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
+        val platform = AndroidPlatform(this)
         startPost.value = intent.getIntExtra("postId", -1).takeIf { it > 0 }
         setContent {
-            val vm: AppViewModel = viewModel()
-            val mode by vm.themeMode.collectAsState()
-            val scale by vm.textScale.collectAsState()
-            val dark = when (mode) {
-                1 -> false
-                2 -> true
-                else -> isSystemInDarkTheme()
+            val vm: AppViewModel = viewModel {
+                val app = applicationContext
+                AppViewModel(
+                    repo = Repository(AndroidTextFileStore(app)),
+                    prefs = Prefs(AndroidKeyValueStore(app)),
+                    audio = AudioController(app),
+                    scheduler = NewPostScheduler { on -> if (on) NewPostWorker.schedule(app) else NewPostWorker.cancel(app) },
+                )
             }
-            SideEffect {
-                val style = if (dark) {
-                    SystemBarStyle.dark(AndroidColor.TRANSPARENT)
-                } else {
-                    SystemBarStyle.light(AndroidColor.TRANSPARENT, AndroidColor.TRANSPARENT)
-                }
-                enableEdgeToEdge(statusBarStyle = style, navigationBarStyle = style)
-            }
-            RosebankTheme(dark) {
-                CompositionLocalProvider(LocalReadScale provides scale) {
-                    AppRoot(vm, startPost.value) { startPost.value = null }
-                }
-            }
+            RosebankApp(
+                vm = vm,
+                platform = platform,
+                startPostId = startPost.value,
+                onStartConsumed = { startPost.value = null },
+                onTheme = { _, dark ->
+                    val style = if (dark) {
+                        SystemBarStyle.dark(AndroidColor.TRANSPARENT)
+                    } else {
+                        SystemBarStyle.light(AndroidColor.TRANSPARENT, AndroidColor.TRANSPARENT)
+                    }
+                    enableEdgeToEdge(statusBarStyle = style, navigationBarStyle = style)
+                },
+            )
         }
     }
 

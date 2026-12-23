@@ -15,3 +15,17 @@ keystore.properties
 *.aab
 .kotlin/
 .DS_Store
+
+# iPhone app: the Xcode project is generated from iosApp/project.yml
+iosApp/iosApp.xcodeproj/
+xcuserdata/
+DerivedData/
+*.xcarchive
+*.ipa
+*.mobileprovision
+*.p12
+*.p8
+*.key
+*.pem
+*.cer
+*.csr
