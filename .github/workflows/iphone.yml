@@ -99,17 +99,18 @@ jobs:
         continue-on-error: true
         run: |
           APP=build/ios/Build/Products/Debug-iphonesimulator/RosebankGospelHall.app
-          DEVICE=$(xcrun simctl list devices available -j | python3 -c "import json,sys; d=json.load(sys.stdin)['devices']; print(next(x['udid'] for k in sorted(d, reverse=True) if 'iOS' in k for x in d[k] if x['name'].startswith('iPhone')))")
-          xcrun simctl boot "$DEVICE"
-          xcrun simctl bootstatus "$DEVICE" -b
-          xcrun simctl install "$DEVICE" "$APP"
-          xcrun simctl launch "$DEVICE" ca.rosebankgospelhall.app
           mkdir -p screenshots
-          sleep 20
-          xcrun simctl io "$DEVICE" screenshot screenshots/01-home.png
-          sleep 20
-          xcrun simctl io "$DEVICE" screenshot screenshots/02-home-later.png
-          xcrun simctl spawn "$DEVICE" log show --last 3m --predicate 'process == "RosebankGospelHall"' --style compact > screenshots/app-log.txt || true
+          for KIND in iPhone iPad; do
+            DEVICE=$(KIND="$KIND" python3 -c "import json,os,subprocess; d=json.loads(subprocess.check_output(['xcrun','simctl','list','devices','available','-j']))['devices']; print(next(x['udid'] for k in sorted(d, reverse=True) if 'iOS' in k for x in d[k] if x['name'].startswith(os.environ['KIND'])))")
+            xcrun simctl boot "$DEVICE"
+            xcrun simctl bootstatus "$DEVICE" -b
+            xcrun simctl install "$DEVICE" "$APP"
+            xcrun simctl launch "$DEVICE" ca.rosebankgospelhall.app
+            sleep 40
+            xcrun simctl io "$DEVICE" screenshot "screenshots/$KIND-home.png"
+            xcrun simctl spawn "$DEVICE" log show --last 3m --predicate 'process == "RosebankGospelHall"' --style compact > "screenshots/$KIND-log.txt" || true
+            xcrun simctl shutdown "$DEVICE"
+          done
       - name: Package the simulator app
         run: |
           cd build/ios/Build/Products/Debug-iphonesimulator

@@ -24,6 +24,7 @@ WHAT YOU CAN DO
 • Read What We Believe, the Free Food Hamper page and Resources
 • Call, email or get directions to the hall
 • Choose a light or dark theme and make the text larger
+• Use it on a phone or a tablet, with a layout that fits each
 • Optionally get a notification when a new post is published
 
 PRIVATE AND SIMPLE

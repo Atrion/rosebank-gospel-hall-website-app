@@ -39,7 +39,9 @@ final class IosHostImpl: NSObject, IosHost {
     func openExternal(url: String) {
         DispatchQueue.main.async {
             guard let u = URL(string: url) else { return }
-            UIApplication.shared.open(u, options: [:], completionHandler: nil)
+            UIApplication.shared.open(u, options: [:]) { opened in
+                if !opened && u.scheme == "tel" { UIHelpers.showNumber(String(url.dropFirst(4))) }
+            }
         }
     }
 
@@ -50,6 +52,7 @@ final class IosHostImpl: NSObject, IosHost {
             if let pop = sheet.popoverPresentationController {
                 pop.sourceView = top.view
                 pop.sourceRect = CGRect(x: top.view.bounds.midX, y: top.view.bounds.midY, width: 1, height: 1)
+                pop.permittedArrowDirections = []
             }
             top.present(sheet, animated: true)
         }
@@ -85,6 +88,16 @@ enum UIHelpers {
         UIApplication.shared.connectedScenes
             .compactMap { $0 as? UIWindowScene }
             .flatMap { $0.windows }
+    }
+
+    /// Shows a phone number on an iPad that can't place calls.
+    static func showNumber(_ number: String) {
+        let alert = UIAlertController(title: "Call us", message: number, preferredStyle: .alert)
+        alert.addAction(UIAlertAction(title: "Copy number", style: .default) { _ in
+            UIPasteboard.general.string = number
+        })
+        alert.addAction(UIAlertAction(title: "Close", style: .cancel))
+        topViewController()?.present(alert, animated: true)
     }
 
     /// The screen currently on top, so new screens open above it.

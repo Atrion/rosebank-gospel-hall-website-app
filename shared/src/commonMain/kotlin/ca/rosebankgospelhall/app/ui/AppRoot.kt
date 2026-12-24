@@ -1,6 +1,17 @@
 package ca.rosebankgospelhall.app.ui
 
-import androidx.compose.foundation.layout.Box
+import androidx.compose.ui.unit.dp
+import androidx.compose.runtime.setValue
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.material3.NavigationRailItem
+import androidx.compose.material3.NavigationRail
+import androidx.compose.foundation.layout.windowInsetsPadding
+import androidx.compose.foundation.layout.safeDrawing
+import androidx.compose.foundation.layout.only
+import androidx.compose.foundation.layout.WindowInsetsSides
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.Spacer
@@ -174,16 +185,48 @@ fun AppRoot(vm: AppViewModel, startPostId: Int?, onStartConsumed: () -> Unit) {
 
     val openPost: (Int) -> Unit = { nav.navigate("post/$it") }
 
+    // The side menu on tablets stays visible on every screen, so it remembers the last tab
+    // and closes any open post or page before changing tab.
+    var lastTab by rememberSaveable { mutableStateOf("home") }
+    LaunchedEffect(route) { if (route != null && route in tabRoutes) lastTab = route }
+    fun sideMenuTo(r: String) {
+        fun current() = nav.currentDestination?.route?.substringBefore("?")
+        if (current() in tabRoutes) {
+            navTo(r)
+            return
+        }
+        while (current() !in tabRoutes && nav.popBackStack()) Unit
+        if (current() != r) navTo(r)
+    }
+
     CompositionLocalProvider(LocalUriHandler provides handler) {
-      Box(Modifier.fillMaxSize()) {
+      BoxWithConstraints(Modifier.fillMaxSize()) {
+       val sideMenu = usesSideMenu(maxWidth, maxHeight)
+       Row(Modifier.fillMaxSize()) {
+        if (sideMenu) {
+            NavigationRail {
+                Spacer(Modifier.weight(1f))
+                tabs.forEach { t ->
+                    NavigationRailItem(
+                        selected = (if (showBar) route else lastTab) == t.route,
+                        onClick = { sideMenuTo(t.route) },
+                        icon = { Icon(t.icon, contentDescription = null) },
+                        label = { Text(t.label) },
+                        modifier = Modifier.padding(vertical = 4.dp),
+                    )
+                }
+                Spacer(Modifier.weight(1f))
+            }
+        }
         Scaffold(
+            modifier = Modifier.weight(1f),
             contentWindowInsets = WindowInsets(0),
             bottomBar = {
                 Column {
                     if (audio.currentUrl != null) {
                         MiniPlayer(audio) { audio.postId?.let { nav.navigate("post/$it") } }
                     }
-                    if (showBar) {
+                    if (showBar && !sideMenu) {
                         NavigationBar {
                             tabs.forEach { t ->
                                 NavigationBarItem(
@@ -200,41 +243,48 @@ fun AppRoot(vm: AppViewModel, startPostId: Int?, onStartConsumed: () -> Unit) {
                 }
             },
         ) { pad ->
-            NavHost(nav, startDestination = "home", modifier = Modifier.padding(pad)) {
-                composable("home") {
-                    HomeScreen(vm, onPost = openPost, onNav = { navTo(it) })
-                }
-                composable(
-                    "posts?filter={filter}",
-                    arguments = listOf(navArgument("filter") { type = NavType.StringType; defaultValue = "" }),
-                ) { be ->
-                    PostsScreen(vm, "Posts", null, be.arguments?.read { getStringOrNull("filter") }.orEmpty(), openPost)
-                }
-                composable("listen") { PostsScreen(vm, "Listen", "audio", "", openPost) }
-                composable("watch") { PostsScreen(vm, "Watch", "videos", "", openPost) }
-                composable("more") { MoreScreen(onNav = { navTo(it) }) }
-                composable("saved") { SavedScreen(vm, onBack = { nav.popBackStack() }, onPost = openPost) }
-                composable("settings") {
-                    SettingsScreen(vm, onBack = { nav.popBackStack() }, enableNotify = enableNotify, onNav = { navTo(it) })
-                }
-                composable("licenses") { LicensesScreen(onBack = { nav.popBackStack() }) }
-                composable("live") { LiveScreen(vm, onBack = { nav.popBackStack() }, onWatchRecent = { navTo("watch") }) }
-                composable("contact") { ContactScreen(onBack = { nav.popBackStack() }) }
-                composable(
-                    "post/{id}",
-                    arguments = listOf(navArgument("id") { type = NavType.IntType }),
-                ) { be ->
-                    PostDetailScreen(vm, be.arguments?.read { getIntOrNull("id") } ?: -1, onBack = { nav.popBackStack() }, onPost = openPost)
-                }
-                composable(
-                    "page/{slug}",
-                    arguments = listOf(navArgument("slug") { type = NavType.StringType }),
-                ) { be ->
-                    val slug = be.arguments?.read { getStringOrNull("slug") }.orEmpty()
-                    PageScreen(vm, slug, pageTitles[slug] ?: "", onBack = { nav.popBackStack() })
+            // Keeps content clear of side cutouts and side navigation buttons when the screen is turned.
+            val sides = WindowInsets.safeDrawing.only(if (sideMenu) WindowInsetsSides.End else WindowInsetsSides.Horizontal)
+            BoxWithConstraints(Modifier.padding(pad).windowInsetsPadding(sides)) {
+                CompositionLocalProvider(LocalContentWidth provides maxWidth) {
+                    NavHost(nav, startDestination = "home") {
+                        composable("home") {
+                            HomeScreen(vm, onPost = openPost, onNav = { navTo(it) })
+                        }
+                        composable(
+                            "posts?filter={filter}",
+                            arguments = listOf(navArgument("filter") { type = NavType.StringType; defaultValue = "" }),
+                        ) { be ->
+                            PostsScreen(vm, "Posts", null, be.arguments?.read { getStringOrNull("filter") }.orEmpty(), openPost)
+                        }
+                        composable("listen") { PostsScreen(vm, "Listen", "audio", "", openPost) }
+                        composable("watch") { PostsScreen(vm, "Watch", "videos", "", openPost) }
+                        composable("more") { MoreScreen(onNav = { navTo(it) }) }
+                        composable("saved") { SavedScreen(vm, onBack = { nav.popBackStack() }, onPost = openPost) }
+                        composable("settings") {
+                            SettingsScreen(vm, onBack = { nav.popBackStack() }, enableNotify = enableNotify, onNav = { navTo(it) })
+                        }
+                        composable("licenses") { LicensesScreen(onBack = { nav.popBackStack() }) }
+                        composable("live") { LiveScreen(vm, onBack = { nav.popBackStack() }, onWatchRecent = { navTo("watch") }) }
+                        composable("contact") { ContactScreen(onBack = { nav.popBackStack() }) }
+                        composable(
+                            "post/{id}",
+                            arguments = listOf(navArgument("id") { type = NavType.IntType }),
+                        ) { be ->
+                            PostDetailScreen(vm, be.arguments?.read { getIntOrNull("id") } ?: -1, onBack = { nav.popBackStack() }, onPost = openPost)
+                        }
+                        composable(
+                            "page/{slug}",
+                            arguments = listOf(navArgument("slug") { type = NavType.StringType }),
+                        ) { be ->
+                            val slug = be.arguments?.read { getStringOrNull("slug") }.orEmpty()
+                            PageScreen(vm, slug, pageTitles[slug] ?: "", onBack = { nav.popBackStack() })
+                        }
+                    }
                 }
             }
         }
+       }
         if (!notifyOn && !promptDone) {
             NotificationPrompt(
                 onYes = { vm.dismissPrompt(); enableNotify() },

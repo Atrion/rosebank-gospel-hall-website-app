@@ -23,7 +23,7 @@ Built and maintained by From Gravel Hill Enterprises (https://fromgravelhill.ca/
 ## Versions
 
 The iPhone app uses the same version as Android: `appVersion` in `app/build.gradle.kts`.
-The iPhone build number is the same as the Android version code (1.7.2 becomes 10702).
+The iPhone build number is the same as the Android version code (1.7.3 becomes 10703).
 Raise the patch number by 1 for each release, as on Android.
 
 ## Tools on this branch
@@ -47,7 +47,7 @@ Downloads appear at the bottom of each run's page under Artifacts:
 
 | Artifact | What it is |
 | --- | --- |
-| `iphone-screenshots` | Two screenshots of the app running in the iPhone simulator, plus the app's log. |
+| `iphone-screenshots` | The Home screen in the iPhone and iPad simulators, plus the app's log from each. |
 | `iphone-simulator-app` | The app for the iPhone simulator (zip). |
 | `android-test-build` | The Android test APK built from the shared code. |
 | `iphone-xcode-project` | The generated Xcode project (zip). Unzip it into `iosApp/` in a copy of this branch. |
@@ -57,12 +57,12 @@ Artifacts are kept for 14 days. In a public repository anyone signed in to GitHu
 ## The private iPhone app file (.ipa)
 
 An `.ipa` is the iPhone version of an `.apk`. Every push to `iphone` puts one in a private draft release named
-`iphone-v` plus the version, for example `iphone-v1.7.2`. Find it on the repository's **Releases** page; only people with write
+`iphone-v` plus the version, for example `iphone-v1.7.3`. Find it on the repository's **Releases** page; only people with write
 access can see a draft. While the version stays the same, each build replaces the file.
 
-- `RosebankGospelHallApp-1.7.2-unsigned.ipa` comes from every build. Apple requires a signature, so an iPhone or iPad will not
+- `RosebankGospelHallApp-1.7.3-unsigned.ipa` comes from every build. Apple requires a signature, so an iPhone or iPad will not
   install it as it is.
-- `RosebankGospelHallApp-1.7.2-signed.ipa` is added once the App Store set-up below is done. It is for TestFlight and the App Store,
+- `RosebankGospelHallApp-1.7.3-signed.ipa` is added once the App Store set-up below is done. It is for TestFlight and the App Store,
   not for installing directly.
 
 Never click **Publish** on this draft.
@@ -105,6 +105,9 @@ These steps need a paid Apple Developer Program membership. Nothing below is nee
    (`iosApp/iosApp/PrivacyInfo.xcprivacy`). Before submitting, make sure the privacy policy page mentions iPhone.
 9. **Turn the signed build on:** add a repository variable `IOS_STORE_BUILD` with the value `true` (Settings, Secrets and variables, Actions, Variables). Each push to `iphone` then adds a signed `.ipa` to the private draft release and, with the API key, uploads it to TestFlight.
 
+Because the app also runs on iPad, App Store Connect asks for iPad screenshots as well as iPhone ones. Once a version with iPad support
+is on the App Store, later versions must keep supporting iPad.
+
 Apple reviews apps that show website content closely (App Review Guideline 4.2). This app uses its own screens, an audio player with lock-screen controls, an in-app video player, saved posts and new-post alerts, which is the kind of app that guideline expects. Mention those features in the review notes.
 
 ## Differences from the Android app
@@ -113,7 +116,9 @@ Apple reviews apps that show website content closely (App Review Guideline 4.2).
 - **Live button:** the live check sends the same request as Android, but iPhone networking may handle one of its headers differently. If it says it could not check, the "Open our YouTube channel" button still works.
 - **Directions** open Apple Maps; **Call** and **Email** use the iPhone's phone and mail apps.
 - **Saved posts and settings** are kept separately on each phone.
-- **iPad** runs the app in iPhone size.
+- **iPad and Android tablets** share the same tablet layouts: side menu, two or three posts across, and a comfortable reading width.
+  The layout follows the size of the window, so it also adjusts when the screen is turned or shared with another app.
+- **Call** on an iPad that can't place calls shows the number, with a button to copy it.
 - **Headings** use the iPhone's own serif font, so they look slightly different.
 
 ## Keeping the branches in step

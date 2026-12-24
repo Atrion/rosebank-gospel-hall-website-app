@@ -58,7 +58,7 @@ class AppViewModel(
                 error.value = if (posts.value.isEmpty()) {
                     "Couldn't load posts. Check your connection and try again."
                 } else {
-                    "You're offline. Showing posts saved on this phone."
+                    "You're offline. Showing posts saved on this device."
                 }
             } finally {
                 loading.value = false

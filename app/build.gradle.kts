@@ -13,7 +13,7 @@ plugins {
 
 // App version as major.minor.patch. Raise the patch number by 1 for every new release.
 // The version code that Google Play compares is derived from it (1.7.1 becomes 10701).
-val appVersion = "1.7.2"
+val appVersion = "1.7.3"
 val appVersionCode = appVersion.split(".").map { it.toInt() }.let { it[0] * 10000 + it[1] * 100 + it[2] }
 
 // Launcher icon: built from the website's favicon every build.

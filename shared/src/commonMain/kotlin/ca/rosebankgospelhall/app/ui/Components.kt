@@ -1,5 +1,6 @@
 package ca.rosebankgospelhall.app.ui
 
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -357,7 +358,7 @@ private fun BlockView(b: Block, audio: AudioPlayer, postTitle: String, art: Stri
 fun NotificationPrompt(onYes: () -> Unit, onNo: () -> Unit, modifier: Modifier = Modifier) {
     val cs = MaterialTheme.colorScheme
     Surface(
-        modifier = modifier.statusBarsPadding().padding(horizontal = 12.dp, vertical = 8.dp).fillMaxWidth(),
+        modifier = modifier.statusBarsPadding().padding(horizontal = 12.dp, vertical = 8.dp).widthIn(max = 560.dp).fillMaxWidth(),
         shape = MaterialTheme.shapes.large,
         color = cs.tertiaryContainer,
         contentColor = cs.onTertiaryContainer,

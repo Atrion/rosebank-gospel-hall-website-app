@@ -1,5 +1,11 @@
 package ca.rosebankgospelhall.app.ui
 
+import androidx.compose.ui.graphics.RectangleShape
+import androidx.compose.ui.draw.clip
+import androidx.compose.foundation.lazy.grid.items
+import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
+import androidx.compose.foundation.lazy.grid.GridItemSpan
+import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
@@ -168,17 +174,20 @@ fun PostsScreen(vm: AppViewModel, title: String, preset: String?, initialFilter:
                 }
             }
             PullToRefreshBox(isRefreshing = loading, onRefresh = { vm.refresh() }, modifier = Modifier.fillMaxSize()) {
-                LazyColumn(contentPadding = PaddingValues(top = 8.dp, bottom = 16.dp)) {
+                LazyVerticalGrid(
+                    columns = GridCells.Fixed(postColumns(LocalContentWidth.current)),
+                    contentPadding = PaddingValues(start = 8.dp, end = 8.dp, top = 8.dp, bottom = 16.dp),
+                ) {
                     if (error != null && posts.isNotEmpty()) {
-                        item {
-                            Row(Modifier.padding(horizontal = 20.dp, vertical = 4.dp), verticalAlignment = Alignment.CenterVertically) {
+                        item(span = { GridItemSpan(maxLineSpan) }) {
+                            Row(Modifier.padding(horizontal = 12.dp, vertical = 4.dp), verticalAlignment = Alignment.CenterVertically) {
                                 Icon(Icons.Filled.WifiOff, null, Modifier.padding(end = 8.dp), tint = MaterialTheme.colorScheme.onSurfaceVariant)
                                 Text(error.orEmpty(), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                             }
                         }
                     }
                     if (shown.isEmpty()) {
-                        item {
+                        item(span = { GridItemSpan(maxLineSpan) }) {
                             if (loading && posts.isEmpty()) {
                                 Box(Modifier.fillMaxWidth().padding(48.dp), contentAlignment = Alignment.Center) { CircularProgressIndicator() }
                             } else {
@@ -195,7 +204,7 @@ fun PostsScreen(vm: AppViewModel, title: String, preset: String?, initialFilter:
                     items(shown, key = { it.id }) { p ->
                         PostCard(
                             p, saved = p.id in saved, onClick = { onPost(p.id) }, onSave = { vm.toggleBookmark(p.id) },
-                            modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp),
+                            modifier = Modifier.padding(8.dp),
                         )
                     }
                 }
@@ -219,11 +228,15 @@ fun SavedScreen(vm: AppViewModel, onBack: () -> Unit, onPost: (Int) -> Unit) {
                 EmptyState(Icons.Filled.BookmarkBorder, "Nothing saved yet", "Tap the bookmark on any post to keep it here.")
             }
         } else {
-            LazyColumn(Modifier.padding(pad), contentPadding = PaddingValues(vertical = 8.dp)) {
+            LazyVerticalGrid(
+                columns = GridCells.Fixed(postColumns(LocalContentWidth.current)),
+                modifier = Modifier.padding(pad),
+                contentPadding = PaddingValues(8.dp),
+            ) {
                 items(mine, key = { it.id }) { p ->
                     PostCard(
                         p, saved = true, onClick = { onPost(p.id) }, onSave = { vm.toggleBookmark(p.id) },
-                        modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp),
+                        modifier = Modifier.padding(8.dp),
                     )
                 }
             }
@@ -318,11 +331,16 @@ fun PostDetailScreen(vm: AppViewModel, id: Int, onBack: () -> Unit, onPost: (Int
             )
         },
     ) { pad ->
-        LazyColumn(Modifier.padding(pad), contentPadding = PaddingValues(bottom = 32.dp)) {
+        val margin = sideMargin(ReadingWidth)
+        LazyColumn(Modifier.padding(pad), contentPadding = PaddingValues(start = margin, end = margin, bottom = 32.dp)) {
             if (hero != null) {
                 contentBlocks(listOf(hero), vm.audio, post.title, post.imageUrl, post.id)
             } else if (post.imageUrl != null) {
-                item { PostImage(post, Modifier.fillMaxWidth().aspectRatio(16f / 9f)) }
+                item {
+                    // Edge to edge on phones, a rounded picture above the text on tablets.
+                    val shape = if (margin > 0.dp) MaterialTheme.shapes.large else RectangleShape
+                    PostImage(post, Modifier.fillMaxWidth().clip(shape).aspectRatio(16f / 9f))
+                }
             }
             item {
                 Column(Modifier.padding(start = 20.dp, end = 20.dp, top = 20.dp, bottom = 8.dp)) {
@@ -418,7 +436,8 @@ fun PageScreen(vm: AppViewModel, slug: String, title: String, onBack: () -> Unit
                         )
                     }
                 } else {
-                    LazyColumn(Modifier.padding(pad), contentPadding = PaddingValues(vertical = 12.dp)) {
+                    val margin = sideMargin(ReadingWidth)
+                    LazyColumn(Modifier.padding(pad), contentPadding = PaddingValues(horizontal = margin, vertical = 12.dp)) {
                         contentBlocks(blocks, vm.audio, title, null, null)
                     }
                 }
