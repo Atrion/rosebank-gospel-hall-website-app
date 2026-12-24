@@ -3,6 +3,12 @@
 Versions use the form major.minor.patch. The patch number goes up by one with each release (1.7.1, 1.7.2 and so on).
 The notes for each GitHub release are taken from its section below, so every release needs an entry here.
 
+## 1.7.3
+
+- Made for tablets too: the menu moves to the side, posts show two or three across, and articles keep a comfortable reading width
+- The layout adjusts by itself when you turn the screen or share it with another app
+- Phones look the same as before when held upright
+
 ## 1.7.2
 
 - Faster and leaner: further release optimization

@@ -1,5 +1,7 @@
 package ca.rosebankgospelhall.app.ui
 
+import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.layout.IntrinsicSize
 import android.content.Intent
 import android.net.Uri
 import androidx.compose.foundation.background
@@ -98,6 +100,8 @@ fun HomeScreen(
     val scroll = TopAppBarDefaults.enterAlwaysScrollBehavior()
     val ctx = LocalContext.current
     val cs = MaterialTheme.colorScheme
+    val wide = postColumns(LocalContentWidth.current) > 1
+    val margin = sideMargin(HomeWidth)
 
     Scaffold(
         modifier = Modifier.nestedScroll(scroll.nestedScrollConnection),
@@ -121,7 +125,7 @@ fun HomeScreen(
         },
     ) { pad ->
         PullToRefreshBox(isRefreshing = loading, onRefresh = { vm.refresh() }, modifier = Modifier.padding(pad)) {
-            LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(bottom = 24.dp)) {
+            LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(start = margin, end = margin, bottom = 24.dp)) {
                 if (showWelcome) item { WelcomeCard(onClose = { vm.dismissWelcome() }) }
 
                 error?.let { msg ->
@@ -148,41 +152,57 @@ fun HomeScreen(
                     }
                 } else {
                     item { SectionHeader("Latest", "See all") { onNav("posts") } }
-                    item {
-                        PostCard(
-                            posts[0], saved = posts[0].id in saved,
-                            onClick = { onPost(posts[0].id) }, onSave = { vm.toggleBookmark(posts[0].id) },
-                            modifier = Modifier.padding(horizontal = 16.dp),
-                        )
+                    val more = posts.drop(1).take(4)
+                    if (wide) {
+                        // The newest post beside the next few.
+                        item {
+                            Row(Modifier.fillMaxWidth().padding(start = 16.dp)) {
+                                PostCard(
+                                    posts[0], saved = posts[0].id in saved,
+                                    onClick = { onPost(posts[0].id) }, onSave = { vm.toggleBookmark(posts[0].id) },
+                                    modifier = Modifier.weight(1f),
+                                )
+                                Column(Modifier.weight(1f)) {
+                                    more.forEach { p -> CompactPostRow(p) { onPost(p.id) } }
+                                }
+                            }
+                        }
+                    } else {
+                        item {
+                            PostCard(
+                                posts[0], saved = posts[0].id in saved,
+                                onClick = { onPost(posts[0].id) }, onSave = { vm.toggleBookmark(posts[0].id) },
+                                modifier = Modifier.padding(horizontal = 16.dp),
+                            )
+                        }
+                        items(more, key = { it.id }) { CompactPostRow(it) { onPost(it.id) } }
                     }
-                    items(posts.drop(1).take(4), key = { it.id }) { CompactPostRow(it) { onPost(it.id) } }
                 }
 
                 item { SectionHeader("Explore") }
-                items(tiles.chunked(2)) { row ->
+                items(tiles.chunked(if (wide) 4 else 2)) { row ->
                     Row(
-                        Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 4.dp),
+                        Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 4.dp).height(IntrinsicSize.Max),
                         horizontalArrangement = Arrangement.spacedBy(8.dp),
                     ) {
-                        row.forEach { t -> TileCard(t, Modifier.weight(1f)) { onNav(t.route) } }
+                        row.forEach { t -> TileCard(t, Modifier.weight(1f).fillMaxHeight()) { onNav(t.route) } }
                     }
                 }
 
-                item {
-                    InfoCard(
-                        icon = Icons.Filled.VolunteerActivism,
-                        title = "Free food hamper",
-                        body = "Find out how to receive or request a free food hamper.",
-                        action = "Learn more",
-                    ) { onNav("page/free-food-hamper") }
-                }
-                item {
-                    InfoCard(
-                        icon = Icons.Filled.Info,
-                        title = "What we believe",
-                        body = "Our faith rests on the Holy Bible, God's inerrant and verbally inspired word.",
-                        action = "Read more",
-                    ) { onNav("page/what-we-believe") }
+                if (wide) {
+                    item {
+                        Row(
+                            Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp).height(IntrinsicSize.Max),
+                            horizontalArrangement = Arrangement.spacedBy(8.dp),
+                        ) {
+                            HamperCard(Modifier.weight(1f).fillMaxHeight(), onNav)
+                            BeliefsCard(Modifier.weight(1f).fillMaxHeight(), onNav)
+                        }
+                    }
+                } else {
+                    val full = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp)
+                    item { HamperCard(full, onNav) }
+                    item { BeliefsCard(full, onNav) }
                 }
                 item {
                     Card(
@@ -272,11 +292,18 @@ private fun TileCard(t: Tile, modifier: Modifier, onClick: () -> Unit) {
 }
 
 @Composable
-private fun InfoCard(icon: ImageVector, title: String, body: String, action: String, onClick: () -> Unit) {
+private fun InfoCard(
+    icon: ImageVector,
+    title: String,
+    body: String,
+    action: String,
+    modifier: Modifier,
+    onClick: () -> Unit,
+) {
     val cs = MaterialTheme.colorScheme
     Card(
         onClick = onClick,
-        modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp),
+        modifier = modifier,
         shape = MaterialTheme.shapes.large,
         colors = CardDefaults.cardColors(containerColor = cs.surfaceContainerLow),
     ) {
@@ -293,3 +320,21 @@ private fun InfoCard(icon: ImageVector, title: String, body: String, action: Str
         }
     }
 }
+
+@Composable
+private fun HamperCard(modifier: Modifier, onNav: (String) -> Unit) = InfoCard(
+    icon = Icons.Filled.VolunteerActivism,
+    title = "Free food hamper",
+    body = "Find out how to receive or request a free food hamper.",
+    action = "Learn more",
+    modifier = modifier,
+) { onNav("page/free-food-hamper") }
+
+@Composable
+private fun BeliefsCard(modifier: Modifier, onNav: (String) -> Unit) = InfoCard(
+    icon = Icons.Filled.Info,
+    title = "What we believe",
+    body = "Our faith rests on the Holy Bible, God's inerrant and verbally inspired word.",
+    action = "Read more",
+    modifier = modifier,
+) { onNav("page/what-we-believe") }

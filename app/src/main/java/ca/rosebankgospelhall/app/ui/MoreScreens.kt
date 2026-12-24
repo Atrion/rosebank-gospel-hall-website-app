@@ -79,7 +79,7 @@ fun MoreScreen(onNav: (String) -> Unit) {
         contentWindowInsets = WindowInsets(0),
         topBar = { CenterAlignedTopAppBar(title = { Text("More", style = MaterialTheme.typography.titleLarge) }) },
     ) { pad ->
-        Column(Modifier.padding(pad).verticalScroll(rememberScrollState())) {
+        Column(Modifier.padding(pad).verticalScroll(rememberScrollState()).padding(horizontal = sideMargin(ReadingWidth))) {
             InfoRow(Icons.Filled.LiveTv, "Live", "Watch our live broadcast when we are on air") { onNav("live") }
             Group("Information")
             InfoRow(Icons.AutoMirrored.Filled.LibraryBooks, "Resources", "Books, links and materials to share") { onNav("page/resources") }
@@ -105,7 +105,7 @@ fun ContactScreen(onBack: () -> Unit) {
         contentWindowInsets = WindowInsets(0),
         topBar = { TopAppBar(title = { Text("Contact us") }, navigationIcon = { BackButton(onBack) }) },
     ) { pad ->
-        Column(Modifier.padding(pad).verticalScroll(rememberScrollState())) {
+        Column(Modifier.padding(pad).verticalScroll(rememberScrollState()).padding(horizontal = sideMargin(ReadingWidth))) {
             Text(
                 "Have a question about the Bible or the gospel? We would be glad to open the Scriptures with you.",
                 style = MaterialTheme.typography.bodyLarge,
@@ -146,7 +146,7 @@ fun SettingsScreen(vm: AppViewModel, onBack: () -> Unit, enableNotify: () -> Uni
         contentWindowInsets = WindowInsets(0),
         topBar = { TopAppBar(title = { Text("Settings") }, navigationIcon = { BackButton(onBack) }) },
     ) { pad ->
-        Column(Modifier.padding(pad).verticalScroll(rememberScrollState())) {
+        Column(Modifier.padding(pad).verticalScroll(rememberScrollState()).padding(horizontal = sideMargin(ReadingWidth))) {
             Group("Appearance")
             Row(Modifier.padding(horizontal = 20.dp, vertical = 4.dp)) {
                 listOf("System", "Light", "Dark").forEachIndexed { i, label ->
@@ -202,7 +202,7 @@ fun LicensesScreen(onBack: () -> Unit) {
         contentWindowInsets = WindowInsets(0),
         topBar = { TopAppBar(title = { Text("Open-source licenses") }, navigationIcon = { BackButton(onBack) }) },
     ) { pad ->
-        Column(Modifier.padding(pad).verticalScroll(rememberScrollState())) {
+        Column(Modifier.padding(pad).verticalScroll(rememberScrollState()).padding(horizontal = sideMargin(ReadingWidth))) {
             Group("This app")
             Text(
                 "Rosebank Gospel Hall App is released under the Apache License 2.0. " +

@@ -50,7 +50,8 @@ The app reads from the public website, so anything published there appears in th
 
 - Posts come from the site's WordPress REST API, with the RSS feed as a backup.
 - Pages are read from the API, or from the live page if the API returns nothing.
-- Posts and pages are kept on the phone for offline reading.
+- Posts and pages are kept on the device for offline reading.
+- Layouts adjust to phones, tablets and turned screens.
 - The launcher icon is made from the website's favicon. To use a different image, add a square `icon/logo.png`.
 
 ## Privacy

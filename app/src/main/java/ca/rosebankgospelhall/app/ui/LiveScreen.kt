@@ -69,7 +69,7 @@ fun LiveScreen(vm: AppViewModel, onBack: () -> Unit, onWatchRecent: () -> Unit) 
         topBar = { TopAppBar(title = { Text("Live") }, navigationIcon = { BackButton(onBack) }) },
     ) { pad ->
         Column(
-            Modifier.padding(pad).fillMaxSize().padding(horizontal = 28.dp),
+            Modifier.padding(pad).fillMaxSize().padding(horizontal = 28.dp + sideMargin(480.dp)),
             verticalArrangement = Arrangement.Center,
             horizontalAlignment = Alignment.CenterHorizontally,
         ) {
