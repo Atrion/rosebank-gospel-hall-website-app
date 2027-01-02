@@ -42,6 +42,7 @@ Messages and articles come from rosebankgospelhall.ca and belong to Rosebank Gos
 
 - App icon, 512 x 512 PNG: downloaded from each build run (Actions, then the run, then the `play-store-icon` artifact)
 - Feature graphic, 1024 x 500: `play-store/feature-graphic-1024x500.png`
+- Tablet screenshots (7-inch and 10-inch): recommended since 1.7.3 added tablet layouts
 - Phone screenshots (at least 2, up to 8): take them on your phone. Suggested: Home, Posts with filters, a post with the audio player, the video player, Saved posts, and Settings.
 
 ## App content answers
@@ -57,9 +58,10 @@ Messages and articles come from rosebankgospelhall.ca and belong to Rosebank Gos
 
 ## Release steps
 
-1. Download the `.aab` file from the private draft release named `play-v` plus the version (Releases page; only you can see it). Delete the draft after uploading and never click Publish on it.
-2. Play Console, Testing, Internal testing, Create new release. On first upload, accept Play App Signing.
-3. Upload the `.aab`, add testers by email, and roll out.
-4. Test the Play version. Then use Closed testing and Production when ready.
-5. Personal developer accounts created recently must run a closed test with at least 12 testers for 14 days before applying for production. Organization accounts do not.
-6. Every upload needs a higher version number than the last. The `appVersion` line in `app/build.gradle.kts` provides this (1.7.1 gives version code 10701).
+1. Open the private draft release named `play-v` plus the version (Releases page; only people with write access can see it). Download the `.aab` file.
+2. Play Console, Production, Create new release. Upload the `.aab`. Use Internal testing first if you want to try it from Google Play.
+3. Copy the release name and the release notes from the draft release.
+4. A warning about native code and debug symbols is expected and does not block the release. It is about a small drawing library from Google that comes without symbols.
+5. Review and send for review. Then delete the draft on GitHub, and never click Publish on it.
+
+Every upload needs a higher version number than the last. The `appVersion` line in `app/build.gradle.kts` provides this (1.7.3 gives version code 10703).
